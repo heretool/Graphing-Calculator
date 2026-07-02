@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphing Calculator</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-display: swap;
+}
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 70px
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f5f5f9;
+    color: #333;
+    line-height: 1.5
+}
+main {
+    padding: 0 20px;
+    max-width: 1100px;
+    margin: 0 auto
+}
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 1000px;
+    margin: 0 auto;
+    gap: 20px;
+    padding: 30px 20px 40px 20px
+}
+.hero h1 {
+    font-family: -apple-system, BlinkMacSystemFont, Calibri, Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: #333;
+    line-height: 1.25;
+    max-width: 860px
+}
+.hero p {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: 750px
+}
+.info-section {
+    max-width: 1100px;
+    margin-top: 40px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(115,103,240,0.08)
+}
+.tool-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(115,103,240,0.08)
+}
+
+@media (max-width:768px) {
+.tool-container {
+    padding: 1.5rem
+}
+}
+.remind {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    opacity: 0;
+    pointer-events: none;
+    padding: .7rem 1.2rem;
+    border-radius: 8px;
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 500;
+    z-index: 9999;
+    transition: opacity .25s ease, transform .25s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15)
+}
+.remind.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto
+}
+.remind.error {
+    background: rgba(220,38,38,0.9)
+}
+.remind.success {
+    background: rgba(22,163,74,0.9)
+}
+.gc-app {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.25rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1F1B3D
+}
+.gc-left {
+    background: #F7F7FB;
+    border: 1px solid #E4E1F5;
+    border-radius: 6px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 640px;
+    overflow-y: auto
+}
+.gc-left-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+.gc-left-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700
+}
+.gc-add-btn {
+    background: #7367F0;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: .45rem .8rem;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s
+}
+.gc-add-btn:hover {
+    background: #5b4bd6
+}
+.gc-fn-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem
+}
+.gc-fn-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    background: #fff;
+    border: 1px solid #E4E1F5;
+    border-radius: 10px;
+    padding: .4rem .5rem;
+    transition: border-color .15s
+}
+.gc-fn-row.gc-fn-error {
+    border-color: #DC2626
+}
+.gc-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #E4E1F5
+}
+.gc-fn-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+    font-size: .9rem;
+    background: transparent;
+    min-width: 0;
+    color: #1F1B3D
+}
+input:focus {
+    border: 0;
+    outline: 0;
+    box-shadow: none
+}
+.gc-fn-remove {
+    background: none;
+    border: none;
+    color: #9490B0;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 .2rem
+}
+.gc-fn-remove:hover {
+    color: #DC2626
+}
+.gc-shortcut-panel {
+    display: none;
+    width: 100%;
+    margin-top: .4rem;
+    padding-top: .4rem;
+    border-top: 1px dashed #E4E1F5;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem
+}
+.gc-shortcut-panel.show {
+    display: flex
+}
+.gc-shortcut-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    flex: 1
+}
+.gc-shortcut-btn {
+    background: #F0EEFC;
+    color: #7367F0;
+    border: none;
+    border-radius: 4px;
+    padding: .2rem .4rem;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s
+}
+.gc-shortcut-btn:hover {
+    background: #7367F0;
+    color: #fff
+}
+.gc-shortcut-toggle {
+    background: none;
+    border: none;
+    color: #9490B0;
+    font-size: .7rem;
+    cursor: pointer;
+    padding: .2rem;
+    font-weight: 500
+}
+.gc-shortcut-toggle:hover {
+    color: #7367F0
+}
+
+@media (min-width:769px) {
+.gc-shortcut-panel.collapsed .gc-shortcut-btns {
+    display: none
+}
+.gc-shortcut-panel.collapsed {
+    justify-content: flex-end;
+    border-top: none;
+    padding-top: 0
+}
+}
+.gc-slider-panel {
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+    border-top: 1px solid #E4E1F5;
+    padding-top: .9rem
+}
+.gc-slider-panel:empty {
+    display: none;
+    border: none;
+    padding: 0
+}
+.gc-slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    font-weight: 600;
+    margin-bottom: .3rem;
+    color: #4A4568
+}
+.gc-slider-row input[type=range] {
+    width: 100%;
+    accent-color: #7367F0
+}
+.gc-actions {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    border-top: 1px solid #E4E1F5;
+    padding-top: .9rem
+}
+.gc-actions button {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #E4E1F5;
+    border-radius: 8px;
+    padding: .5rem .4rem;
+    font-size: .76rem;
+    font-weight: 600;
+    color: #4A4568;
+    cursor: pointer;
+    transition: all .15s;
+    min-width: 90px
+}
+.gc-actions button:hover {
+    background: #F0EEFC;
+    border-color: #7367F0;
+    color: #7367F0
+}
+.gc-right {
+    position: relative;
+    background: #fff;
+    border: 1px solid #E4E1F5;
+    border-radius: 6px;
+    overflow: hidden;
+    min-height: 420px
+}
+#gcCanvas {
+    display: block;
+    width: 100%;
+    height: 520px;
+    touch-action: none;
+    cursor: grab
+}
+.gc-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(31,27,61,.92);
+    color: #fff;
+    font-size: .75rem;
+    padding: .35rem .6rem;
+    border-radius: 6px;
+    transform: translate(-50%, -125%);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .1s;
+    z-index: 5
+}
+.gc-tooltip.show {
+    opacity: 1
+}
+.gc-points-panel {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    max-height: 110px;
+    overflow-y: auto;
+    pointer-events: none
+}
+.gc-point-chip {
+    pointer-events: auto;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid #E4E1F5;
+    border-radius: 8px;
+    padding: .3rem .55rem;
+    font-size: .72rem;
+    font-weight: 600;
+    color: #1F1B3D;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    cursor: default
+}
+
+@media (max-width:900px) {
+.gc-app {
+    grid-template-columns: 1fr
+}
+.gc-left {
+    max-height: none;
+    order: 2
+}
+.gc-right {
+    order: 1
+}
+}
+
+@media (max-width:600px) {
+#gcCanvas {
+    height: 380px
+}
+.gc-points-panel {
+    position: static;
+    margin-top: .5rem
+}
+.gc-actions button {
+    min-width: 80px
+}
+}
+</style>
+</head>
+<body>
+<div class="remind" id="remind"></div>
+<main>
+  <section class="hero" id="tool">
+    <h1>Graphing Calculator Online</h1>
+    <p>Graphing functions online instantly with our free interactive graphing calculator. Plot multiple equations, find intersections, and analyze curves. 100% client-side and free.</p>
+  </section>
+  <section class="tool-container">
+    <div class="gc-app" id="gcApp">
+      <div class="gc-left">
+        <div class="gc-left-header">
+          <h3>Functions</h3>
+          <button type="button" id="addFnBtn" class="gc-add-btn">+ Add Function</button>
+        </div>
+        <div class="gc-fn-list" id="fnList"></div>
+        <div class="gc-slider-panel" id="sliderPanel"></div>
+        <div class="gc-actions">
+          <button type="button" id="resetViewBtn">Reset View</button>
+          <button type="button" id="exportPngBtn">Export PNG</button>
+          <button type="button" id="shareBtn">Copy Link</button>
+        </div>
+      </div>
+      <div class="gc-right">
+        <canvas id="gcCanvas"></canvas>
+        <div class="gc-tooltip" id="gcTooltip"></div>
+        <div class="gc-points-panel" id="gcPointsPanel"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<p style="font-size:14px;text-align:center;padding:20px 0 60px 0;">Powered by <a style="color:#333;" href="https://heretool.com">heretool.com</a></p>
+<script>
+(function(){
+var FUNCS={sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,sin:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,asin:Math.asin,acos:Math.acos,atan:Math.atan};
+var FUNC_NAMES=Object.keys(FUNCS);
+var PALETTE=['#7367F0','#22c55e','#ef4444','#f59e0b','#06b6d4','#ec4899','#8b5cf6','#0ea5e9'];
+function tokenize(str){
+var tokens=[];var i=0;
+while(i<str.length){
+var c=str[i];
+if(c===' '||c==='\t'){i++;continue;}
+if(/[0-9.]/.test(c)){var j=i;while(j<str.length&&/[0-9.]/.test(str[j]))j++;tokens.push({type:'num',value:parseFloat(str.slice(i,j))});i=j;continue;}
+if(/[a-zA-Z]/.test(c)){var j=i;while(j<str.length&&/[a-zA-Z]/.test(str[j]))j++;tokens.push({type:'ident',value:str.slice(i,j)});i=j;continue;}
+if(c==='+'){tokens.push({type:'plus'});i++;continue;}
+if(c==='-'){tokens.push({type:'minus'});i++;continue;}
+if(c==='*'){tokens.push({type:'mul'});i++;continue;}
+if(c==='/'){tokens.push({type:'div'});i++;continue;}
+if(c==='^'){tokens.push({type:'pow'});i++;continue;}
+if(c==='('){tokens.push({type:'lparen'});i++;continue;}
+if(c===')'){tokens.push({type:'rparen'});i++;continue;}
+if(c===','){tokens.push({type:'comma'});i++;continue;}
+if(c==='='){tokens.push({type:'eq'});i++;continue;}
+throw new Error('Unexpected character: '+c);
+}
+return tokens;
+}
+function splitIdents(tokens){
+var out=[];
+for(var k=0;k<tokens.length;k++){
+var t=tokens[k];
+if(t.type==='ident'&&t.value.length>1&&FUNC_NAMES.indexOf(t.value)===-1&&t.value!=='pi'){
+for(var c=0;c<t.value.length;c++)out.push({type:'ident',value:t.value[c]});
+}else out.push(t);
+}
+return out;
+}
+function insertMuls(tokens){
+var out=[];
+for(var k=0;k<tokens.length;k++){
+var t=tokens[k];
+out.push(t);
+var n=tokens[k+1];
+if(!n)continue;
+var leftOk=(t.type==='num')||(t.type==='ident')||(t.type==='rparen');
+var rightOk=(n.type==='num')||(n.type==='ident')||(n.type==='lparen');
+if(!leftOk||!rightOk)continue;
+if(t.type==='ident'&&FUNC_NAMES.indexOf(t.value)!==-1&&n.type==='lparen')continue;
+out.push({type:'mul'});
+}
+return out;
+}
+function parseTokens(tokens){
+var pos=0;
+function peek(){return tokens[pos];}
+function next(){return tokens[pos++];}
+function parseExpr(){
+var node=parseTerm();
+while(peek()&&(peek().type==='plus'||peek().type==='minus')){
+var op=next().type;
+node={type:op,left:node,right:parseTerm()};
+}
+return node;
+}
+function parseTerm(){
+var node=parseFactor();
+while(peek()&&(peek().type==='mul'||peek().type==='div')){
+var op=next().type;
+node={type:op,left:node,right:parseFactor()};
+}
+return node;
+}
+function parseFactor(){
+var base=parseUnary();
+if(peek()&&peek().type==='pow'){
+next();
+return{type:'pow',base:base,exp:parseFactor()};
+}
+return base;
+}
+function parseUnary(){
+if(peek()&&peek().type==='minus'){next();return{type:'neg',node:parseUnary()};}
+if(peek()&&peek().type==='plus'){next();return parseUnary();}
+return parsePrimary();
+}
+function parsePrimary(){
+var t=peek();
+if(!t)throw new Error('Unexpected end of equation');
+if(t.type==='num'){next();return{type:'num',value:t.value};}
+if(t.type==='lparen'){next();var e=parseExpr();if(!peek()||peek().type!=='rparen')throw new Error('Missing )');next();return e;}
+if(t.type==='ident'){
+next();
+if(FUNC_NAMES.indexOf(t.value)!==-1){
+if(!peek()||peek().type!=='lparen')throw new Error('Expected ( after '+t.value);
+next();
+var arg=parseExpr();
+if(!peek()||peek().type!=='rparen')throw new Error('Missing )');
+next();
+return{type:'call',name:t.value,arg:arg};
+}
+if(t.value==='pi')return{type:'num',value:Math.PI};
+if(t.value==='e')return{type:'num',value:Math.E};
+return{type:'var',name:t.value};
+}
+throw new Error('Could not read that equation');
+}
+var ast=parseExpr();
+if(pos!==tokens.length)throw new Error('Unexpected extra characters');
+return ast;
+}
+function parseEquation(str){
+return parseTokens(insertMuls(splitIdents(tokenize(str))));
+}
+function evalNode(node,scope){
+switch(node.type){
+case'num':return node.value;
+case'var':return scope[node.name]===undefined?NaN:scope[node.name];
+case'neg':return -evalNode(node.node,scope);
+case'plus':return evalNode(node.left,scope)+evalNode(node.right,scope);
+case'minus':return evalNode(node.left,scope)-evalNode(node.right,scope);
+case'mul':return evalNode(node.left,scope)*evalNode(node.right,scope);
+case'div':return evalNode(node.left,scope)/evalNode(node.right,scope);
+case'pow':return Math.pow(evalNode(node.base,scope),evalNode(node.exp,scope));
+case'call':return FUNCS[node.name](evalNode(node.arg,scope));
+}
+return NaN;
+}
+function collectParams(node,set){
+if(!node)return;
+if(node.type==='var'&&node.name!=='x'&&node.name!=='y')set.add(node.name);
+if(node.left)collectParams(node.left,set);
+if(node.right)collectParams(node.right,set);
+if(node.node)collectParams(node.node,set);
+if(node.base)collectParams(node.base,set);
+if(node.exp)collectParams(node.exp,set);
+if(node.arg)collectParams(node.arg,set);
+}
+function compileEquation(raw){
+raw=raw.trim();
+if(!raw)return null;
+var eqIdx=raw.indexOf('=');
+var result;
+if(eqIdx===-1){
+result={kind:'explicit',ast:parseEquation(raw)};
+}else{
+var L=raw.slice(0,eqIdx).trim();
+var R=raw.slice(eqIdx+1).trim();
+if(L==='y'){
+result={kind:'explicit',ast:parseEquation(R)};
+}else if(L==='x'){
+result={kind:'vertical',ast:parseEquation(R)};
+}else{
+result={kind:'implicit',ast:{type:'minus',left:parseEquation(L),right:parseEquation(R)}};
+}
+}
+var pset=new Set();
+collectParams(result.ast,pset);
+result.params=Array.from(pset);
+return result;
+}
+
+var canvas=document.getElementById('gcCanvas');
+var ctx=canvas.getContext('2d');
+var tooltip=document.getElementById('gcTooltip');
+var pointsPanel=document.getElementById('gcPointsPanel');
+var fnList=document.getElementById('fnList');
+var sliderPanel=document.getElementById('sliderPanel');
+var remindEl=document.getElementById('remind');
+var remindTimer=null;
+
+function remind(msg,type){
+remindEl.textContent=msg;
+remindEl.className='remind show '+type;
+clearTimeout(remindTimer);
+remindTimer=setTimeout(function(){remindEl.className='remind';},3000);
+}
+
+var view={xmin:-10,xmax:10,ymin:-6,ymax:6};
+var defaultView={xmin:-10,xmax:10,ymin:-6,ymax:6};
+var params={a:1,b:1};
+var rows=[];
+var rowIdCounter=0;
+var dpr=window.devicePixelRatio||1;
+var W=0,H=0;
+var dragging=false,dragStart=null,dragViewStart=null;
+var lastTouchDist=null;
+var markers=[];
+var renderQueued=false;
+
+var toolbarCollapsedState=false;
+
+function addRow(expr,color){
+var id='fn'+(rowIdCounter++);
+var c=color||PALETTE[rows.length%PALETTE.length];
+rows.push({id:id,expr:expr,color:c});
+var row=document.createElement('div');
+row.className='gc-fn-row';
+row.id=id;
+var sw=document.createElement('span');
+sw.className='gc-swatch';
+sw.style.background=c;
+sw.title='Click to change color';
+sw.addEventListener('click',function(){
+var r=rows.find(function(x){return x.id===id;});
+var idx=PALETTE.indexOf(r.color);
+r.color=PALETTE[(idx+1)%PALETTE.length];
+sw.style.background=r.color;
+scheduleRender();
+});
+var inp=document.createElement('input');
+inp.className='gc-fn-input';
+inp.type='text';
+inp.value=expr;
+inp.placeholder='y = x^2 - 4x + 3';
+inp.addEventListener('keydown',function(e){
+if(e.key==='Enter'){inp.blur();}
+});
+inp.addEventListener('blur',function(){
+var r=rows.find(function(x){return x.id===id;});
+r.expr=inp.value;
+row.classList.remove('gc-fn-error');
+compileAllAndRender();
+});
+var rm=document.createElement('button');
+rm.className='gc-fn-remove';
+rm.type='button';
+rm.textContent='\u00d7';
+rm.addEventListener('click',function(){
+rows=rows.filter(function(x){return x.id!==id;});
+row.remove();
+compileAllAndRender();
+});
+row.appendChild(sw);
+row.appendChild(inp);
+row.appendChild(rm);
+
+var scPanel=document.createElement('div');
+scPanel.className='gc-shortcut-panel';
+if(toolbarCollapsedState){
+scPanel.classList.add('collapsed');
+}
+var btnContainer=document.createElement('div');
+btnContainer.className='gc-shortcut-btns';
+var shortcuts=['sin','cos','tan','^2','^3','\u03c0','()','*','/'];
+shortcuts.forEach(function(sym){
+var btn=document.createElement('button');
+btn.type='button';
+btn.className='gc-shortcut-btn';
+btn.textContent=sym;
+btn.addEventListener('mousedown',function(e){
+e.preventDefault();
+var start=inp.selectionStart;
+var end=inp.selectionEnd;
+var val=inp.value;
+var insertText=sym;
+var offset=sym.length;
+if(sym==='()'){
+insertText='()';
+offset=1;
+}else if(sym==='\u03c0'){
+insertText='pi';
+offset=2;
+}
+inp.value=val.substring(0,start)+insertText+val.substring(end);
+inp.focus();
+inp.setSelectionRange(start+offset,start+offset);
+var r=rows.find(function(x){return x.id===id;});
+r.expr=inp.value;
+row.classList.remove('gc-fn-error');
+compileAllAndRender();
+});
+btnContainer.appendChild(btn);
+});
+var toggleBtn=document.createElement('button');
+toggleBtn.type='button';
+toggleBtn.className='gc-shortcut-toggle';
+toggleBtn.textContent=toolbarCollapsedState?'Expand':'Collapse';
+toggleBtn.addEventListener('mousedown',function(e){
+e.preventDefault();
+var allPanels=document.querySelectorAll('.gc-shortcut-panel');
+toolbarCollapsedState=!toolbarCollapsedState;
+allPanels.forEach(function(p){
+if(toolbarCollapsedState){
+p.classList.add('collapsed');
+p.querySelector('.gc-shortcut-toggle').textContent='Expand';
+}else{
+p.classList.remove('collapsed');
+p.querySelector('.gc-shortcut-toggle').textContent='Collapse';
+}
+});
+});
+scPanel.appendChild(btnContainer);
+scPanel.appendChild(toggleBtn);
+row.appendChild(scPanel);
+
+inp.addEventListener('focus',function(){
+scPanel.classList.add('show');
+});
+inp.addEventListener('blur',function(){
+setTimeout(function(){
+if(document.activeElement!==inp){
+scPanel.classList.remove('show');
+}
+},200);
+});
+
+fnList.appendChild(row);
+}
+
+var compiled=[];
+
+function compileAllAndRender(){
+compiled=[];
+var neededParams=new Set();
+rows.forEach(function(r){
+var rowEl=document.getElementById(r.id);
+if(!r.expr||!r.expr.trim()){if(rowEl)rowEl.classList.remove('gc-fn-error');return;}
+try{
+var c=compileEquation(r.expr);
+c.color=r.color;
+c.id=r.id;
+c.params.forEach(function(p){neededParams.add(p);});
+compiled.push(c);
+if(rowEl)rowEl.classList.remove('gc-fn-error');
+}catch(err){
+if(rowEl)rowEl.classList.add('gc-fn-error');
+remind('Could not read one of your equations',"error");
+}
+});
+syncSliders(neededParams);
+scheduleRender();
+}
+
+function syncSliders(neededParams){
+Array.from(neededParams).forEach(function(p){
+if(params[p]===undefined)params[p]=1;
+});
+Object.keys(params).forEach(function(p){
+if(!neededParams.has(p))delete params[p];
+});
+sliderPanel.innerHTML='';
+Array.from(neededParams).sort().forEach(function(p){
+var row=document.createElement('div');
+row.className='gc-slider-row';
+var label=document.createElement('label');
+var nameSpan=document.createElement('span');
+nameSpan.textContent=p;
+var valSpan=document.createElement('span');
+valSpan.textContent=params[p].toFixed(2);
+label.appendChild(nameSpan);
+label.appendChild(valSpan);
+var input=document.createElement('input');
+input.type='range';
+input.min='-10';
+input.max='10';
+input.step='0.1';
+input.value=params[p];
+input.addEventListener('input',function(){
+params[p]=parseFloat(input.value);
+valSpan.textContent=params[p].toFixed(2);
+scheduleRender();
+});
+row.appendChild(label);
+row.appendChild(input);
+sliderPanel.appendChild(row);
+});
+}
+
+function resizeCanvas(){
+var rect=canvas.getBoundingClientRect();
+dpr=window.devicePixelRatio||1;
+W=rect.width;
+H=rect.height;
+canvas.width=Math.round(W*dpr);
+canvas.height=Math.round(H*dpr);
+ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function worldToPx(x){return (x-view.xmin)/(view.xmax-view.xmin)*W;}
+function worldToPy(y){return H-(y-view.ymin)/(view.ymax-view.ymin)*H;}
+function pxToWorld(px){return view.xmin+px/W*(view.xmax-view.xmin);}
+function pyToWorld(py){return view.ymin+(H-py)/H*(view.ymax-view.ymin);}
+
+function niceNum(range,round){
+if(range<=0)range=1;
+var exponent=Math.floor(Math.log10(range));
+var fraction=range/Math.pow(10,exponent);
+var niceFraction;
+if(round){
+if(fraction<1.5)niceFraction=1;else if(fraction<3)niceFraction=2;else if(fraction<7)niceFraction=5;else niceFraction=10;
+}else{
+if(fraction<=1)niceFraction=1;else if(fraction<=2)niceFraction=2;else if(fraction<=5)niceFraction=5;else niceFraction=10;
+}
+return niceFraction*Math.pow(10,exponent);
+}
+
+function drawGrid(){
+ctx.clearRect(0,0,W,H);
+ctx.fillStyle='#ffffff';
+ctx.fillRect(0,0,W,H);
+var stepX=niceNum((view.xmax-view.xmin)/8,true);
+var stepY=niceNum((view.ymax-view.ymin)/8,true);
+ctx.strokeStyle='#EFEDFA';
+ctx.lineWidth=1;
+ctx.font='10px -apple-system,sans-serif';
+ctx.fillStyle='#9490B0';
+var axisPy=worldToPy(0);
+var xLabelY=(axisPy>12&&axisPy<H-6)?axisPy+14:H-6;
+var axisPx=worldToPx(0);
+var yLabelX=(axisPx>4&&axisPx<W-30)?axisPx+4:4;
+var startX=Math.ceil(view.xmin/stepX)*stepX;
+for(var x=startX;x<=view.xmax;x+=stepX){
+var px=worldToPx(x);
+ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,H);ctx.stroke();
+if(Math.abs(x)>stepX/1000)ctx.fillText(Number(x.toFixed(6)),px+3,xLabelY);
+}
+var startY=Math.ceil(view.ymin/stepY)*stepY;
+for(var y=startY;y<=view.ymax;y+=stepY){
+var py=worldToPy(y);
+ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(W,py);ctx.stroke();
+if(Math.abs(y)>stepY/1000)ctx.fillText(Number(y.toFixed(6)),yLabelX,py-3);
+}
+ctx.strokeStyle='#C7C2EE';
+ctx.lineWidth=1.5;
+if(view.xmin<=0&&view.xmax>=0){var px0=worldToPx(0);ctx.beginPath();ctx.moveTo(px0,0);ctx.lineTo(px0,H);ctx.stroke();}
+if(view.ymin<=0&&view.ymax>=0){var py0=worldToPy(0);ctx.beginPath();ctx.moveTo(0,py0);ctx.lineTo(W,py0);ctx.stroke();}
+}
+
+function drawExplicit(c){
+ctx.strokeStyle=c.color;
+ctx.lineWidth=2.5;
+ctx.beginPath();
+var started=false;
+var prevPy=null;
+for(var px=0;px<=W;px+=1){
+var x=pxToWorld(px);
+var y;
+try{y=evalNode(c.ast,mergeParams({x:x}));}catch(e){y=NaN;}
+var py=worldToPy(y);
+if(!isFinite(py)){started=false;prevPy=null;continue;}
+if(!started||(prevPy!==null&&Math.abs(py-prevPy)>H*1.2)){
+ctx.moveTo(px,py);
+started=true;
+}else{
+ctx.lineTo(px,py);
+}
+prevPy=py;
+}
+ctx.stroke();
+}
+
+function drawVertical(c){
+var x;
+try{x=evalNode(c.ast,mergeParams({}));}catch(e){return;}
+if(!isFinite(x)||x<view.xmin||x>view.xmax)return;
+var px=worldToPx(x);
+ctx.strokeStyle=c.color;
+ctx.lineWidth=2.5;
+ctx.beginPath();
+ctx.moveTo(px,0);
+ctx.lineTo(px,H);
+ctx.stroke();
+}
+
+function drawImplicit(c){
+ctx.fillStyle=c.color;
+var step=3;
+for(var px=0;px<=W;px+=step){
+var x=pxToWorld(px);
+var prevVal=null;
+for(var py=0;py<=H;py+=step){
+var y=pyToWorld(py);
+var val;
+try{val=evalNode(c.ast,mergeParams({x:x,y:y}));}catch(e){val=NaN;}
+if(prevVal!==null&&isFinite(val)&&isFinite(prevVal)&&((prevVal<0&&val>=0)||(prevVal>0&&val<=0))){
+ctx.beginPath();
+ctx.arc(px,py,1.6,0,Math.PI*2);
+ctx.fill();
+}
+prevVal=val;
+}
+}
+}
+
+function mergeParams(extra){
+var scope={};
+Object.keys(params).forEach(function(p){scope[p]=params[p];});
+Object.keys(extra).forEach(function(k){scope[k]=extra[k];});
+return scope;
+}
+
+function bisect(f,lo,hi,iters){
+var flo=f(lo);
+for(var i=0;i<iters;i++){
+var mid=(lo+hi)/2;
+var fmid=f(mid);
+if(!isFinite(fmid))return null;
+if((flo<0&&fmid>=0)||(flo>0&&fmid<=0)){hi=mid;}else{lo=mid;flo=fmid;}
+}
+return(lo+hi)/2;
+}
+
+function computeMarkers(){
+markers=[];
+var explicitFns=compiled.filter(function(c){return c.kind==='explicit';});
+explicitFns.forEach(function(c){
+var f=function(x){try{return evalNode(c.ast,mergeParams({x:x}));}catch(e){return NaN;}};
+var prevX=null,prevY=null;
+for(var px=0;px<=W;px+=2){
+var x=pxToWorld(px);
+var y=f(x);
+if(prevX!==null&&isFinite(y)&&isFinite(prevY)&&((prevY<0&&y>=0)||(prevY>0&&y<=0))){
+var rx=bisect(f,prevX,x,40);
+if(rx!==null){
+markers.push({x:rx,y:0,px:worldToPx(rx),py:worldToPy(0),color:c.color,label:'Root'});
+}
+}
+prevX=x;prevY=y;
+}
+if(view.xmin<=0&&view.xmax>=0){
+var y0=f(0);
+if(isFinite(y0)){
+markers.push({x:0,y:y0,px:worldToPx(0),py:worldToPy(y0),color:c.color,label:'Y-intercept'});
+}
+}
+});
+for(var i=0;i<explicitFns.length;i++){
+for(var j=i+1;j<explicitFns.length;j++){
+var fi=function(x){try{return evalNode(explicitFns[i].ast,mergeParams({x:x}));}catch(e){return NaN;}};
+var fj=function(x){try{return evalNode(explicitFns[j].ast,mergeParams({x:x}));}catch(e){return NaN;}};
+var diff=function(x){return fi(x)-fj(x);};
+var prevX=null,prevD=null;
+for(var px=0;px<=W;px+=2){
+var x=pxToWorld(px);
+var d=diff(x);
+if(prevX!==null&&isFinite(d)&&isFinite(prevD)&&((prevD<0&&d>=0)||(prevD>0&&d<=0))){
+var rx=bisect(diff,prevX,x,40);
+if(rx!==null){
+var ry=fi(rx);
+markers.push({x:rx,y:ry,px:worldToPx(rx),py:worldToPy(ry),color:'#1F1B3D',label:'Intersection'});
+}
+}
+prevX=x;prevD=d;
+}
+}
+}
+}
+
+function drawMarkers(){
+markers.forEach(function(m){
+if(m.px<0||m.px>W||m.py<0||m.py>H)return;
+ctx.beginPath();
+ctx.fillStyle='#ffffff';
+ctx.arc(m.px,m.py,5,0,Math.PI*2);
+ctx.fill();
+ctx.lineWidth=2;
+ctx.strokeStyle=m.color;
+ctx.stroke();
+});
+}
+
+function updatePointsPanel(){
+pointsPanel.innerHTML='';
+markers.slice(0,12).forEach(function(m){
+var chip=document.createElement('div');
+chip.className='gc-point-chip';
+chip.style.borderColor=m.color;
+chip.textContent=m.label+': ('+m.x.toFixed(4)+', '+m.y.toFixed(4)+')';
+pointsPanel.appendChild(chip);
+});
+}
+
+function render(){
+renderQueued=false;
+drawGrid();
+compiled.forEach(function(c){
+if(c.kind==='explicit')drawExplicit(c);
+else if(c.kind==='vertical')drawVertical(c);
+else if(c.kind==='implicit')drawImplicit(c);
+});
+computeMarkers();
+drawMarkers();
+updatePointsPanel();
+}
+
+function scheduleRender(){
+if(renderQueued)return;
+renderQueued=true;
+requestAnimationFrame(render);
+}
+
+canvas.addEventListener('mousedown',function(e){
+dragging=true;
+dragStart={x:e.clientX,y:e.clientY};
+dragViewStart=Object.assign({},view);
+canvas.style.cursor='grabbing';
+});
+window.addEventListener('mouseup',function(){dragging=false;canvas.style.cursor='grab';});
+window.addEventListener('mousemove',function(e){
+var rect=canvas.getBoundingClientRect();
+var px=e.clientX-rect.left;
+var py=e.clientY-rect.top;
+if(dragging){
+var dx=e.clientX-dragStart.x;
+var dy=e.clientY-dragStart.y;
+var wDx=dx/W*(dragViewStart.xmax-dragViewStart.xmin);
+var wDy=dy/H*(dragViewStart.ymax-dragViewStart.ymin);
+view.xmin=dragViewStart.xmin-wDx;
+view.xmax=dragViewStart.xmax-wDx;
+view.ymin=dragViewStart.ymin+wDy;
+view.ymax=dragViewStart.ymax+wDy;
+tooltip.classList.remove('show');
+scheduleRender();
+return;
+}
+if(px<0||px>W||py<0||py>H){tooltip.classList.remove('show');return;}
+var nearest=null,nd=12;
+markers.forEach(function(m){
+var d=Math.hypot(m.px-px,m.py-py);
+if(d<nd){nd=d;nearest=m;}
+});
+if(nearest){
+tooltip.textContent=nearest.label+': ('+nearest.x.toFixed(4)+', '+nearest.y.toFixed(4)+')';
+tooltip.style.left=nearest.px+'px';
+tooltip.style.top=nearest.py+'px';
+tooltip.classList.add('show');
+return;
+}
+var explicitFns=compiled.filter(function(c){return c.kind==='explicit';});
+if(explicitFns.length){
+var x=pxToWorld(px);
+var c=explicitFns[0];
+var y;
+try{y=evalNode(c.ast,mergeParams({x:x}));}catch(e){y=NaN;}
+if(isFinite(y)){
+tooltip.textContent='('+x.toFixed(3)+', '+y.toFixed(3)+')';
+tooltip.style.left=px+'px';
+tooltip.style.top=worldToPy(y)+'px';
+tooltip.classList.add('show');
+return;
+}
+}
+tooltip.classList.remove('show');
+});
+canvas.addEventListener('mouseleave',function(){tooltip.classList.remove('show');});
+
+canvas.addEventListener('wheel',function(e){
+e.preventDefault();
+var rect=canvas.getBoundingClientRect();
+var px=e.clientX-rect.left;
+var py=e.clientY-rect.top;
+var wx=pxToWorld(px);
+var wy=pyToWorld(py);
+var factor=e.deltaY>0?1.1:0.9;
+view.xmin=wx-(wx-view.xmin)*factor;
+view.xmax=wx+(view.xmax-wx)*factor;
+view.ymin=wy-(wy-view.ymin)*factor;
+view.ymax=wy+(view.ymax-wy)*factor;
+scheduleRender();
+},{passive:false});
+
+canvas.addEventListener('touchstart',function(e){
+if(e.touches.length===1){
+dragging=true;
+dragStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+dragViewStart=Object.assign({},view);
+}else if(e.touches.length===2){
+dragging=false;
+lastTouchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+}
+},{passive:true});
+canvas.addEventListener('touchmove',function(e){
+if(e.touches.length===1&&dragging){
+e.preventDefault();
+var dx=e.touches[0].clientX-dragStart.x;
+var dy=e.touches[0].clientY-dragStart.y;
+var wDx=dx/W*(dragViewStart.xmax-dragViewStart.xmin);
+var wDy=dy/H*(dragViewStart.ymax-dragViewStart.ymin);
+view.xmin=dragViewStart.xmin-wDx;
+view.xmax=dragViewStart.xmax-wDx;
+view.ymin=dragViewStart.ymin+wDy;
+view.ymax=dragViewStart.ymax+wDy;
+scheduleRender();
+}else if(e.touches.length===2){
+e.preventDefault();
+var dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+if(lastTouchDist){
+var factor=lastTouchDist/dist;
+var cx=(view.xmin+view.xmax)/2;
+var cy=(view.ymin+view.ymax)/2;
+view.xmin=cx-(cx-view.xmin)*factor;
+view.xmax=cx+(view.xmax-cx)*factor;
+view.ymin=cy-(cy-view.ymin)*factor;
+view.ymax=cy+(view.ymax-cy)*factor;
+scheduleRender();
+}
+lastTouchDist=dist;
+}
+},{passive:false});
+canvas.addEventListener('touchend',function(){dragging=false;lastTouchDist=null;});
+
+document.getElementById('addFnBtn').addEventListener('click',function(){
+if(rows.length>=8){remind('You can graph up to 8 equations at once','error');return;}
+addRow('',PALETTE[rows.length%PALETTE.length]);
+});
+document.getElementById('resetViewBtn').addEventListener('click',function(){
+view=Object.assign({},defaultView);
+scheduleRender();
+remind('View reset','success');
+});
+document.getElementById('exportPngBtn').addEventListener('click',function(){
+try{
+var link=document.createElement('a');
+link.download='graph.png';
+link.href=canvas.toDataURL('image/png');
+link.click();
+remind('Graph exported as PNG','success');
+}catch(err){
+remind('Could not export the graph','error');
+}
+});
+document.getElementById('shareBtn').addEventListener('click',function(){
+navigator.clipboard.writeText(window.location.href).then(function(){
+remind('Link copied to your clipboard','success');
+}).catch(function(){
+remind('Could not copy the link','error');
+});
+});
+
+window.addEventListener('resize',function(){
+resizeCanvas();
+scheduleRender();
+});
+
+resizeCanvas();
+var initHalfY=10*(H/W);
+defaultView={xmin:-10,xmax:10,ymin:-initHalfY,ymax:initHalfY};
+view=Object.assign({},defaultView);
+addRow('y = a*sin(b*x)',PALETTE[0]);
+addRow('y = x^2/4',PALETTE[1]);
+compileAllAndRender();
+})();
+</script>
+</body>
+</html>
